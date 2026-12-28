@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+
+# Learn more about building a configuration: https://promptfoo.dev/docs/configuration/guide
+
+description: "PubMedQA classification evaluation"
+
+prompts:
+  - file://prompts/pubmedqa_prompt.txt
+  
+
+providers:
+  - "anthropic:claude-haiku-4-5-20251001"
+  - "ollama:gemma4:e2b"
+  - "anthropic:claude-sonnet-5"
+
+
+tests:
+  - file://tests/pubmedqa_15_tests.yaml
+
+defaultTest:
+ assert:
+
+# 1. Confirm that the response contains valid JSON
+    - type: contains-json
+      metric: Valid_JSON
+      value:
+        type: object
+        required:
+          - label
+          - explanation
+        properties:
+          label:
+            type: string
+            enum:
+              - yes
+              - no
+              - maybe
+          explanation:
+            type: string
+            minLength: 1
+
+ # Parse the JSON and test the contents
+    - type: javascript
+      metric: Label_Accuracy
+      value: JSON.parse(output).label.trim().toLowerCase() === context.vars.expected_label.trim().toLowerCase()
+
+-
