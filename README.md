@@ -1,0 +1,2 @@
+# pubmed_evaluation
+This project was to evaluate LLM accuracy using abstracts from Pubmed.
